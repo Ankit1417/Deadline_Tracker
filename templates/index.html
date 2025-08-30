@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h2>Add new task</h2>
+  <form method="post" action="{{ url_for('add_task') }}" class="grid">
+    <label>Title <input required name="title" placeholder="Mini-project Phase-1 submission"></label>
+    <label>Course <input name="course" placeholder="CSE302 DBMS Lab"></label>
+    <label>Due <input type="datetime-local" name="due" required></label>
+    <label>Priority
+      <select name="priority">
+        <option>Low</option>
+        <option selected>Medium</option>
+        <option>High</option>
+      </select>
+    </label>
+    <label class="col-span-2">Note <input name="note" placeholder="Upload report on Moodle"></label>
+    <button type="submit">➕ Add</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Upcoming & open tasks</h2>
+  {% if tasks %}
+  <table>
+    <thead>
+      <tr>
+        <th>Done</th><th>Title</th><th>Course</th><th>Due</th><th>Priority</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in tasks %}
+      <tr class="{{ 'done' if t.done }}">
+        <td>
+          <form method="post" action="{{ url_for('toggle', task_id=t.id) }}">
+            <button title="Toggle complete">{{ '✅' if t.done else '⬜' }}</button>
+          </form>
+        </td>
+        <td>{{ t.title }}</td>
+        <td>{{ t.course }}</td>
+        <td>{{ t.due.strftime('%Y-%m-%d %H:%M') if t.due }}</td>
+        <td>{{ t.priority }}</td>
+        <td>
+          <form method="post" action="{{ url_for('delete', task_id=t.id) }}" onsubmit="return confirm('Delete task?')">
+            <button>🗑️ Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p>No tasks yet. Add your first one above 👆</p>
+  {% endif %}
+</section>
+{% endblock %}
